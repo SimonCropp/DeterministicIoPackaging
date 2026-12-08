@@ -74,7 +74,7 @@ public class ConvertChangeTests
     [Test]
     public async Task TheReportingOverloadProducesIdenticalBytes()
     {
-        using var plainSource = File.OpenRead(Path.Combine(directory, "sample.docx"));
+        using var plainSource = ProjectFiles.sample_docx.OpenRead();
         // ReSharper disable once MethodHasAsyncOverload
         using var plain = DeterministicPackage.Convert(plainSource);
 
@@ -88,7 +88,7 @@ public class ConvertChangeTests
     {
         var expected = Convert("sample.docx");
 
-        using var source = File.OpenRead(Path.Combine(directory, "sample.docx"));
+        using var source = ProjectFiles.sample_docx.OpenRead();
         using var result = await DeterministicPackage.ConvertWithChangesAsync(source);
 
         await Assert.That(result.Changes.Select(_ => $"{_.Kind} {_.Entry}")).IsEquivalentTo(expected.Select(_ => $"{_.Kind} {_.Entry}"), CollectionOrdering.Matching);
@@ -97,10 +97,10 @@ public class ConvertChangeTests
     [Test]
     public async Task TheAsyncOverloadProducesIdenticalBytes()
     {
-        using var plainSource = File.OpenRead(Path.Combine(directory, "sample.docx"));
+        using var plainSource = ProjectFiles.sample_docx.OpenRead();
         using var plain = await DeterministicPackage.ConvertAsync(plainSource);
 
-        using var source = File.OpenRead(Path.Combine(directory, "sample.docx"));
+        using var source = ProjectFiles.sample_docx.OpenRead();
         using var result = await DeterministicPackage.ConvertWithChangesAsync(source);
 
         await Assert.That(result.Stream.ToArray()).IsEquivalentTo(plain.ToArray(), CollectionOrdering.Matching);

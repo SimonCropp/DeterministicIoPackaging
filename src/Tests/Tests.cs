@@ -5,7 +5,7 @@ public class Tests
     [Test]
     public Task AbsPathZip()
     {
-        var file = Path.Combine(directory, "sample.WithAbsPath.xlsx");
+        var file = ProjectFiles.sample_WithAbsPath_xlsx;
         var stream = Convert(file);
 
         return VerifyZip(stream);
@@ -14,7 +14,7 @@ public class Tests
     [Test]
     public Task WithWorkbookRelsZip()
     {
-        var file = Path.Combine(directory, "sample.WithWorkbookRels.xlsx");
+        var file = ProjectFiles.sample_WithWorkbookRels_xlsx;
         var stream = Convert(file);
 
         return VerifyZip(stream);
@@ -23,7 +23,7 @@ public class Tests
     [Test]
     public Task AbsPath()
     {
-        var file = Path.Combine(directory, "sample.WithAbsPath.xlsx");
+        var file = ProjectFiles.sample_WithAbsPath_xlsx;
         var stream = Convert(file);
 
         return Verify(stream, extension: "xlsx")
@@ -32,7 +32,7 @@ public class Tests
     [Test]
     public Task Numbering()
     {
-        var file = Path.Combine(directory, "samples.numbering1_1.docx");
+        var file = ProjectFiles.samples_numbering1_1_docx;
         var stream = Convert(file);
 
         return Verify(stream, extension: "docx")
@@ -42,8 +42,8 @@ public class Tests
     [Test]
     public async Task NumberingBinaryEquality()
     {
-        var file1 = Path.Combine(directory, "samples.numbering1_1.docx");
-        var file2 = Path.Combine(directory, "samples.numbering1_2.docx");
+        var file1 = ProjectFiles.samples_numbering1_1_docx;
+        var file2 = ProjectFiles.samples_numbering1_2_docx;
 
         using var stream1 = Convert(file1);
         using var stream2 = Convert(file2);
@@ -60,7 +60,7 @@ public class Tests
     [Test]
     public async Task NumberingBinaryEquality2()
     {
-        var file = Path.Combine(directory, "samples.numbering2_2.docx");
+        var file = ProjectFiles.samples_numbering2_2_docx;
 
         using var first = Convert(file);
         using var second = await DeterministicPackage.ConvertAsync(first);
@@ -93,8 +93,8 @@ public class Tests
     [Test]
     public async Task PngImageBinaryEquality()
     {
-        var file1 = Path.Combine(directory, "samples.pngImage_1.docx");
-        var file2 = Path.Combine(directory, "samples.pngImage_2.docx");
+        var file1 = ProjectFiles.samples_pngImage_1_docx;
+        var file2 = ProjectFiles.samples_pngImage_2_docx;
 
         using var stream1 = Convert(file1);
         using var stream2 = Convert(file2);
@@ -108,7 +108,7 @@ public class Tests
     [Test]
     public Task WithWorkbookRels()
     {
-        var file = Path.Combine(directory, "sample.WithWorkbookRels.xlsx");
+        var file = ProjectFiles.sample_WithWorkbookRels_xlsx;
         var stream = Convert(file);
 
         return Verify(stream, extension: "xlsx")
@@ -220,35 +220,35 @@ public class Tests
     [Test]
     public Task ValidateDocx()
     {
-        var file = Path.Combine(directory, "sample.docx");
+        var file = ProjectFiles.sample_docx;
         return AssertNoNewValidationErrors(file, () => WordprocessingDocument.Open);
     }
 
     [Test]
     public Task ValidateXlsx()
     {
-        var file = Path.Combine(directory, "sample.xlsx");
+        var file = ProjectFiles.sample_xlsx;
         return AssertNoNewValidationErrors(file, () => SpreadsheetDocument.Open);
     }
 
     [Test]
     public Task ValidateNumberingDocx()
     {
-        var file = Path.Combine(directory, "samples.numbering1_1.docx");
+        var file = ProjectFiles.samples_numbering1_1_docx;
         return AssertNoNewValidationErrors(file, () => WordprocessingDocument.Open);
     }
 
     [Test]
     public Task ValidateAbsPathXlsx()
     {
-        var file = Path.Combine(directory, "sample.WithAbsPath.xlsx");
+        var file = ProjectFiles.sample_WithAbsPath_xlsx;
         return AssertNoNewValidationErrors(file, () => SpreadsheetDocument.Open);
     }
 
     [Test]
     public Task ValidateWithWorkbookRelsXlsx()
     {
-        var file = Path.Combine(directory, "sample.WithWorkbookRels.xlsx");
+        var file = ProjectFiles.sample_WithWorkbookRels_xlsx;
         return AssertNoNewValidationErrors(file, () => SpreadsheetDocument.Open);
     }
 
