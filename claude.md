@@ -64,6 +64,14 @@ The content patcher receives the relationship patcher via constructor injection.
 - `RenumberAndSort(XDocument)` — sorts relationships by Type+Target, renumbers to `DeterministicId{n}`, returns old→new mapping
 - `RemapIds(XDocument, mapping)` — replaces `r:id` attribute values in content XML using the mapping
 
+#### Sheet Rows
+
+`SheetReader` keeps the rows of a worksheet out of the `XDocument` that `SheetPatcher` gets: it writes what is inside `<sheetData>` straight to a buffer, and `InsertRows` puts it back once the rest was patched and saved. So `SheetPatcher` sees an empty `<sheetData>`, and **a patch that changes rows has to be made in `SheetReader` as well**.
+
+- The bytes have to be those that `XDocument.Save` writes. `SheetReaderTests` compares them with a conversion that reports its changes, which still loads the whole sheet
+- What rows rarely have, such as comments, CDATA, namespace declarations and relationship ids, throws `NotSupportedInRowsException`, and `ConvertSheet` loads the whole sheet instead
+- An encoding other than UTF-8, or a namespace with two prefixes on the root, leaves the rows in the document
+
 #### Content Types Sorting
 
 `ContentTypesPatcher` sorts `[Content_Types].xml` elements by local name, then Extension, then PartName to ensure deterministic order across frameworks.

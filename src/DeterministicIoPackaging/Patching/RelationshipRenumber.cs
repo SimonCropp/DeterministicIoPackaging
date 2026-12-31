@@ -107,6 +107,11 @@ static class RelationshipRenumber
         }
     }
 
+    public static bool IsRelationshipId(string ns, string localName) =>
+        ns == r.NamespaceName ||
+        ns == rStrict.NamespaceName ||
+        (ns == oRelId.NamespaceName && localName == oRelId.LocalName);
+
     static bool IsRelationshipId(XName name)
     {
         var ns = name.Namespace;
