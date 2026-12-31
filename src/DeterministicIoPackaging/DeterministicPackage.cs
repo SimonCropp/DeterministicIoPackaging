@@ -142,11 +142,21 @@ public static partial class DeterministicPackage
             return;
         }
 
+        var patcher = currentPatchers.Find(sourceEntry);
+        // A report compares the whole part before and after, so it needs all of it as XML
+        if (patcher is SheetPatcher sheetPatcher &&
+            recorder == null)
+        {
+            using var sheet = ConvertSheet(sourceEntry.Open, sheetPatcher, sourceEntry.FullName);
+            using var sheetStream = CreateEntry(sourceEntry, targetArchive).Open();
+            CopyInFixedChunks([], 0, sheet, sheetStream);
+            return;
+        }
+
         using var sourceStream = sourceEntry.Open();
         var targetEntry = CreateEntry(sourceEntry, targetArchive);
         using var targetStream = targetEntry.Open();
 
-        var patcher = currentPatchers.Find(sourceEntry);
         if (patcher != null)
         {
             var xml = LoadXml(sourceStream);
@@ -274,6 +284,19 @@ public static partial class DeterministicPackage
         using var targetStream = await targetEntry.OpenAsync(cancel);
 
         var patcher = currentPatchers.Find(sourceEntry);
+        if (patcher is SheetPatcher sheetPatcher &&
+            recorder == null)
+        {
+            // Only reading the entry can wait, so that is done first. The rest is in memory
+            using var buffer = new MemoryStream(InitialCapacity(sourceEntry.Length));
+            await sourceStream.CopyToAsync(buffer, cancel);
+            var bytes = buffer.GetBuffer();
+            var length = (int) buffer.Length;
+            using var sheet = ConvertSheet(() => new MemoryStream(bytes, 0, length), sheetPatcher, name);
+            await CopyInFixedChunksAsync([], 0, sheet, targetStream, cancel);
+            return;
+        }
+
         if (patcher != null)
         {
             var xml = await LoadXmlAsync(sourceStream, cancel);
@@ -443,6 +466,41 @@ public static partial class DeterministicPackage
     {
         using var buffer = SerializeXml(xml);
         CopyInFixedChunks([], 0, buffer, targetStream);
+    }
+
+    // The rows are not loaded into an XDocument, unless they have something that needs it: see
+    // SheetReader. The bytes are the same either way.
+    static MemoryStream ConvertSheet(Func<Stream> open, SheetPatcher patcher, string entryName)
+    {
+        using (var stream = open())
+        {
+            var streamed = ConvertSheetWithoutRows(stream, patcher, entryName);
+            if (streamed != null)
+            {
+                return streamed;
+            }
+        }
+
+        using var again = open();
+        var xml = LoadXml(again);
+        patcher.PatchXml(xml, entryName);
+        return SerializeXml(xml);
+    }
+
+    static MemoryStream? ConvertSheetWithoutRows(Stream stream, SheetPatcher patcher, string entryName)
+    {
+        try
+        {
+            using var reader = new SheetReader(stream);
+            var xml = XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+            RemoveFormattingWhitespace(xml);
+            patcher.PatchXml(xml, entryName);
+            return reader.InsertRows(SerializeXml(xml));
+        }
+        catch (NotSupportedInRowsException)
+        {
+            return null;
+        }
     }
 
     static MemoryStream SerializeXml(XDocument xml)
